@@ -1,5 +1,14 @@
 <script>
 	export let segment;
+
+    import { goto, stores } from '@sapper/app';
+
+	const { page, session} = stores();
+
+    async function logout() {
+        await fetch('/auth/logout', { method: 'POST' });
+        goto('/');
+    }
 </script>
 
 <style>
@@ -49,12 +58,12 @@
 </style>
 
 <nav>
-	<ul>
-		<li><a aria-current="{segment === undefined ? 'page' : undefined}" href=".">home</a></li>
-		<li><a aria-current="{segment === 'about' ? 'page' : undefined}" href="about">about</a></li>
-
-		<!-- for the blog link, we're using rel=prefetch so that Sapper prefetches
-		     the blog data when we hover over the link or tap it on a touchscreen -->
-		<li><a rel=prefetch aria-current="{segment === 'blog' ? 'page' : undefined}" href="blog">blog</a></li>
-	</ul>
+    <ul>
+        {#if $session && $session.token}
+            <li><a rel=prefetch aria-current="{segment === 'logout' ? 'page' : undefined}" href="/auth/logout" on:click|preventDefault={() => logout()}>log out</a></li>
+        {:else}
+            <li><a rel=prefetch aria-current="{segment === 'login' ? 'page' : undefined}" href="login">log in</a></li>
+            <li><a rel=prefetch aria-current="{segment === 'register' ? 'page' : undefined}" href="register">register</a></li>
+        {/if}
+    </ul>
 </nav>
