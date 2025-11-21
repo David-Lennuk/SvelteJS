@@ -2,12 +2,11 @@
 	export let segment;
 
     import { goto, stores } from '@sapper/app';
-    import { post } from '../node_modules/api.js';
 
 	const { page, session} = stores();
 
     async function logout() {
-        await post('auth/logout');
+        await fetch('/auth/logout', { method: 'POST' });
         goto('/');
     }
 </script>
@@ -61,7 +60,7 @@
 <nav>
     <ul>
         {#if $session && $session.token}
-            <li><a rel=prefetch aria-current="{segment === 'logout' ? 'page' : undefined}" href="#" on:click|preventDefault={() => logout()}>log out</a></li>
+            <li><a rel=prefetch aria-current="{segment === 'logout' ? 'page' : undefined}" href="/auth/logout" on:click|preventDefault={() => logout()}>log out</a></li>
         {:else}
             <li><a rel=prefetch aria-current="{segment === 'login' ? 'page' : undefined}" href="login">log in</a></li>
             <li><a rel=prefetch aria-current="{segment === 'register' ? 'page' : undefined}" href="register">register</a></li>

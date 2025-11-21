@@ -11,7 +11,6 @@
 <script>
     import { goto, stores } from '@sapper/app';
     import ListErrors from '../_components/ListErrors.svelte';
-    import { post } from '../node_modules/api.js';
 
     const { session } = stores();
 
@@ -20,13 +19,22 @@
     let errors = null;
 
     async function submit(event) {
-        const response = await post(`auth/login`, { username, password });
+        try {
+            const res = await fetch('/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const response = await res.json();
 
-        // TODO handle network errors
-        errors = response.errors;
-        console.log('Login response:', response);
-        if (response.token) {
-            goto('/');
+            errors = response.errors || null;
+            if (response && response.token) {
+                goto('/');
+            } else if (response && response.error) {
+                errors = { general: [response.error] };
+            }
+        } catch (e) {
+            errors = { general: ['Network error. Please try again.'] };
         }
     }
 </script>
